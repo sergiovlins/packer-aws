@@ -1,54 +1,48 @@
 # Desafio - Packer + Ansible na AWS
 
-Construção de uma imagem de máquina virtual (AMI) com Apache configurado, usando
-**HashiCorp Packer** e **Ansible**, seguindo o conceito de infraestrutura imutável.
+Criação de uma imagem de máquina virtual (AMI) com o Apache já configurado, usando o Packer e o Ansible. Depois, uma instância EC2 foi criada a partir dessa imagem para validar a página HTML.
 
-## Provedor utilizado
+- **Provedor:** AWS, região `us-east-2` (Ohio)
+- **Imagem-base:** Ubuntu 24.04
+- **Instância:** `t3.micro`
+- **AMI gerada:** `ami-0685f785d78bd37ed`
 
-- **AWS** (Amazon Web Services), região `us-east-2` (Ohio)
-- Imagem-base: Ubuntu 24.04 LTS (AMI oficial da Canonical)
-- Tipo de instância: `t3.micro` (nível gratuito)
-- AMI gerada: `ami-0685f785d78bd37ed`
+## Estrutura
 
-Obs.: a região `us-east-1` estava bloqueada na conta por uma política da organização (SCP),
-por isso o build foi feito em `us-east-2`.
+```
+packer-aws/
+├── desafio.pkr.hcl   # configuração do Packer
+├── apache.yml        # playbook Ansible (Apache + página HTML)
+├── manifest.json     # gerado pelo Packer com o ID da AMI
+├── .gitignore        # impede o envio de credenciais
+├── README.md
+└── evidencias/       # prints da execução
+```
 
-## Arquivos
+## O que foi feito
 
-| Arquivo | Descrição |
-|---|---|
-| `desafio.pkr.hcl` | Configuração do Packer (plugin, imagem-base, provisionamento) |
-| `apache.yml` | Playbook Ansible que instala o Apache e cria a página HTML |
-| `evidencias/` | Prints da execução |
+1. Instalação do Packer, Ansible e AWS CLI.
+2. Configuração das credenciais com `aws configure` (fora do repositório).
+3. `packer init`, `packer validate` e `packer build`: o Packer subiu uma instância temporária, instalou o Ansible, executou o `apache.yml` e gerou a AMI.
+4. Criação de um Security Group liberando a porta 80.
+5. Criação de uma instância a partir da AMI.
+6. Teste com `curl` no IP público, retornando a página personalizada.
+7. Remoção dos recursos criados.
 
-## Etapas executadas
+## Problema encontrado
 
-1. Instalação do Packer, Ansible e AWS CLI no Ubuntu (WSL).
-2. Configuração das credenciais da AWS com `aws configure` (usuário IAM, fora do repositório).
-3. `packer init` e `packer validate` para preparar e validar a configuração.
-4. `packer build` para criar a AMI:
-   - o Packer sobe uma instância EC2 temporária;
-   - o provisioner `shell` instala o Ansible;
-   - o provisioner `ansible-local` executa o `apache.yml`;
-   - o Packer gera a AMI e apaga a instância temporária.
-5. Verificação da AMI no console EC2 (AMIs).
-6. Criação de um Security Group liberando a porta 80 (HTTP).
-7. Criação de uma instância EC2 a partir da AMI gerada.
-8. Acesso HTTP ao IP público da instância (`curl`), exibindo a página personalizada.
-9. Remoção dos recursos (instância, AMI, snapshot e Security Group) ao final.
+O primeiro build foi feito na região `us-east-1` e falhou com erro de permissão. A conta tem uma política da organização (SCP) que bloqueia essa região. O build foi refeito em `us-east-2`.
+
+![Erro na região us-east-1](evidencias/erro-regiao-us-east-1.png)
 
 ## Evidências
 
 | Evidência | Arquivo |
 |---|---|
 | Packer e Ansible instalados | `evidencias/00-ferramentas-instaladas.png` |
-| Credenciais AWS configuradas (chaves ocultadas) | `evidencias/01-credenciais-aws-configuradas.png` |
+| Credenciais configuradas (chaves ocultadas) | `evidencias/01-credenciais-aws-configuradas.png` |
 | Build do Packer concluído | `evidencias/02-packer-build-concluido.png` |
-| AMI disponível na AWS | `evidencias/03-ami-disponivel.png` |
-| Security Group e instância criada a partir da AMI | `evidencias/04-security-group-e-instancia.png` |
-| Acesso HTTP retornando a página personalizada | `evidencias/05-validacao-http.png` |
-
-## Segurança
-
-Nenhuma credencial, chave ou token está neste repositório. As credenciais da AWS
-ficam apenas em `~/.aws/` na máquina local (ver `.gitignore`).
+| AMI disponível | `evidencias/03-ami-disponivel.png` |
+| Security Group e instância criada | `evidencias/04-security-group-e-instancia.png` |
+| Acesso HTTP à página | `evidencias/05-validacao-http.png` |
+| Erro na região us-east-1 | `evidencias/erro-regiao-us-east-1.png` |

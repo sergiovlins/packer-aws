@@ -36,8 +36,6 @@ locals {
 }
 
 # Define a origem da imagem que será construída.
-# O builder "amazon-ebs" cria uma instância EC2 temporária, configura,
-# gera a AMI a partir do disco (EBS) e depois apaga a instância temporária.
 source "amazon-ebs" "ubuntu" {
   # Região da AWS onde a imagem será criada.
   region = var.region
@@ -62,7 +60,6 @@ source "amazon-ebs" "ubuntu" {
   }
 
   # Usuário padrão das imagens Ubuntu na AWS.
-  # O Packer cria uma chave SSH temporária para se conectar com ele.
   ssh_username = "ubuntu"
 
   # Tags para identificar a AMI no console da AWS.
