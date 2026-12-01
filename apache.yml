@@ -1,0 +1,42 @@
+---
+# Define as tarefas de configuração do Apache.
+- name: Configurar Apache na imagem AMI (AWS)
+  hosts: localhost
+  connection: local
+  become: true
+
+  tasks:
+    # Instala o servidor web Apache.
+    - name: Instalar Apache
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+        update_cache: true
+
+    # Cria a página inicial que será exibida pelo servidor.
+    - name: Criar página inicial
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: |
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+              <meta charset="UTF-8">
+              <title>Desafio - Packer + Ansible na AWS</title>
+          </head>
+          <body>
+              <h1>Apache configurado com Packer e Ansible!</h1>
+              <p>Imagem AMI construída de forma automatizada na AWS.</p>
+              <p>Infraestrutura imutável: a instância foi criada a partir da imagem pronta.</p>
+          </body>
+          </html>
+        owner: root
+        group: root
+        mode: "0644"
+
+    # Garante que o Apache inicie automaticamente.
+    - name: Habilitar e iniciar o Apache
+      ansible.builtin.service:
+        name: apache2
+        enabled: true
+        state: started

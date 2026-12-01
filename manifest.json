@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "name": "ubuntu",
+      "builder_type": "amazon-ebs",
+      "build_time": 1796157842,
+      "files": null,
+      "artifact_id": "us-east-2:ami-0685f785d78bd37ed",
+      "packer_run_uuid": "5a57378a-b7a0-2713-2d43-701e7ca61073",
+      "custom_data": null
+    }
+  ],
+  "last_run_uuid": "5a57378a-b7a0-2713-2d43-701e7ca61073"
+}

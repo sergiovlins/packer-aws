@@ -1,0 +1,14 @@
+# Nunca enviar credenciais ou chaves para o GitHub
+*.pem
+*.key
+.aws/
+credentials
+*.pkrvars.hcl
+
+# Arquivos gerados pelo Packer
+packer_cache/
+crash.log
+
+# Instalador da AWS CLI (não faz parte do projeto)
+aws/
+awscliv2.zip
