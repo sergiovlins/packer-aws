@@ -12,11 +12,11 @@ Criação de uma imagem de máquina virtual (AMI) com o Apache já configurado, 
 ```
 packer-aws/
 ├── desafio.pkr.hcl   # configuração do Packer
-├── apache.yml        # playbook Ansible (Apache + página HTML)
+├── apache.yml        # playbook Ansible
 ├── manifest.json     # gerado pelo Packer com o ID da AMI
-├── .gitignore        # impede o envio de credenciais
+├── .gitignore        
 ├── README.md
-└── evidencias/       # prints da execução
+└── evidencias/
 ```
 
 ## O que foi feito
